@@ -21,5 +21,13 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | GTA6 | [gta6.md](gta6.md) | GTA 6 yayınlarından otomatik klip: GTAHunter6'yı Claude'a kurdurmak |
 | ÖĞREN | [ogren.md](ogren.md) | Claude'a YouTube videosu izletip skill yazdırmak: claude-video |
 | SKILL | [skill.md](skill.md) | Claude'u akıllandıran 13 skill: grill-me, caveman, agent-browser ve fazlası |
+| REMOTION | [remotion.md](remotion.md) | Claude Code + Remotion ile reels kurgusu: 7 adım |
+| MONTAJ | [montaj.md](montaj.md) | Claude'u video editörüne çeviren 7 GitHub reposu |
+| ARAÇ | [arac.md](arac.md) | GTA 6 yayınlarını kısa videoya kesen 5 ücretsiz araç |
+| EKİP | [ekip.md](ekip.md) | Claude'a kurduğum 19 şey: kur, tasarla, araştır, ofisi yönet |
+| SİTE | [site.md](site.md) | Tek prompt, tek dosya, canlı site: 4 hazır prompt |
+| NİŞ | [nis.md](nis.md) | Yüzü olmayan 11 küçük YouTube kanalı ve Türkçe fikirleri |
+| PROMPT | [prompt.md](prompt.md) | Selfie'nden oyun karakteri: 5 filtre + 2 bonus prompt |
+| FİGÜR | [figur.md](figur.md) | Profilini 3D minyatür figüre çevir: 4 prompt |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
