@@ -16,6 +16,7 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | USTA | [usta.md](usta.md) | Ustalar için kaçan aramaları yapay zekayla yakalamak |
 | STÜDYO | [studyo.md](studyo.md) | Abonelik ödemeden yapay zeka video stüdyosu: Open Generative AI |
 | KAMERA | [kamera.md](kamera.md) | Yapay zeka videoda kamerayı yönetmek: 77 hazır kamera komutu |
+| YOUTUBE | [youtube.md](youtube.md) | YouTube kanalın için 11 ücretsiz Claude skill'i: youtube-agent-skill |
 | DMBOT | [dmbot.md](dmbot.md) | ManyChat'in açık kaynak alternatifi: OpenReply |
 | KLİP | [klip.md](klip.md) | Yayınlardaki en iyi anları otomatik kesmek: GTAHunter6 |
 | GTA6 | [gta6.md](gta6.md) | GTA 6 yayınlarından otomatik klip: GTAHunter6'yı Claude'a kurdurmak |
@@ -29,5 +30,8 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | NİŞ | [nis.md](nis.md) | Yüzü olmayan 11 küçük YouTube kanalı ve Türkçe fikirleri |
 | PROMPT | [prompt.md](prompt.md) | Selfie'nden oyun karakteri: 5 filtre + 2 bonus prompt |
 | FİGÜR | [figur.md](figur.md) | Profilini 3D minyatür figüre çevir: 4 prompt |
+| ALTERNATİF | [alternatif.md](alternatif.md) | Abonelik ödediğin 9 uygulamanın açık kaynak karşılığı |
+| YEREL | [yerel.md](yerel.md) | Aboneliksiz, kendi bilgisayarında yapay zeka video: FreeVideo |
+| HOOK | [hook.md](hook.md) | Instagram için 13 ücretsiz Claude skill'i: instagram-agent-skill |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
