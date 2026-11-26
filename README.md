@@ -33,5 +33,6 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | ALTERNATİF | [alternatif.md](alternatif.md) | Abonelik ödediğin 9 uygulamanın açık kaynak karşılığı |
 | YEREL | [yerel.md](yerel.md) | Aboneliksiz, kendi bilgisayarında yapay zeka video: FreeVideo |
 | HOOK | [hook.md](hook.md) | Instagram için 13 ücretsiz Claude skill'i: instagram-agent-skill |
+| HİLE | [hile.md](hile.md) | Tutan bir videonun formatını kopyalamak: hypit + Claude Code |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
