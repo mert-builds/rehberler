@@ -35,5 +35,6 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | HOOK | [hook.md](hook.md) | Instagram için 13 ücretsiz Claude skill'i: instagram-agent-skill |
 | HİLE | [hile.md](hile.md) | Tutan bir videonun formatını kopyalamak: hypit + Claude Code |
 | TUZAK | [tuzak.md](tuzak.md) | Uygulamanı yapay zeka kopyacılarına karşı korumak: BLA |
+| ULTRA | [ultra.md](ultra.md) | Claude Ultra'yı 6 ay bedava almak: Claude for Open Source |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
