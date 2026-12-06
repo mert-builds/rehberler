@@ -37,5 +37,6 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | TUZAK | [tuzak.md](tuzak.md) | Uygulamanı yapay zeka kopyacılarına karşı korumak: BLA |
 | ULTRA | [ultra.md](ultra.md) | Claude Ultra'yı 6 ay bedava almak: Claude for Open Source |
 | WHATSAPP | [whatsapp.md](whatsapp.md) | Gece yarısı WhatsApp'tan randevu alan yapay zeka asistanı: Kapso + Claude Code |
+| CLI | [cli.md](cli.md) | MCP'si olmayan programı Claude Code'a bağla: CLI-Anything |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
