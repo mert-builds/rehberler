@@ -37,6 +37,13 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | TUZAK | [tuzak.md](tuzak.md) | Uygulamanı yapay zeka kopyacılarına karşı korumak: BLA |
 | ULTRA | [ultra.md](ultra.md) | Claude Ultra'yı 6 ay bedava almak: Claude for Open Source |
 | WHATSAPP | [whatsapp.md](whatsapp.md) | Gece yarısı WhatsApp'tan randevu alan yapay zeka asistanı: Kapso + Claude Code |
+| REELS | [reels.md](reels.md) | Haftada 1 saatte çek, her gün paylaş: Claude promptları ve çekim planı |
+| PLATFORM | [platform.md](platform.md) | Tek fikir, 13 platform: liste, boyutlar ve hazır promptlar |
+| EKLENTİ | [eklenti.md](eklenti.md) | Claude'u Premiere, After Effects, Resolve, Final Cut, CapCut, Blender ve Ableton'a bağlayan 7 eklenti |
+| ANİMASYON | [animasyon.md](animasyon.md) | Claude'a animasyon öğreten 5 ücretsiz skill ve ilk promptlar |
+| ZANAAT | [zanaat.md](zanaat.md) | 8 Türk zanaatı, 8 hayvan: kopyala yapıştır görsel promptları |
+| MOTION | [motion.md](motion.md) | After Effects açmadan kodla hareketli tasarım: Remotion ile 4 adım |
+| MASKOT | [maskot.md](maskot.md) | Tek görsel dosyası olmadan markana maskot: Tuğla'nın promptu ve kodu |
 | CLI | [cli.md](cli.md) | MCP'si olmayan programı Claude Code'a bağla: CLI-Anything |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)

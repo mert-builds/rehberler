@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tuğla</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#141412;overflow:hidden}
+  #stage{position:absolute;left:0;top:0;width:1344px;height:760px;transform-origin:0 0;overflow:hidden;
+    background:
+      radial-gradient(ellipse 560px 400px at 50% 56%,rgba(242,237,228,.075),transparent 70%),
+      radial-gradient(circle,rgba(242,237,228,.10) 1.2px,transparent 1.7px) 0 0/28px 28px,
+      #141412;
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#F2EDE4}
+  .abs{position:absolute}
+  .lbl{position:absolute;font-size:19px;letter-spacing:.02em;color:#8C877E;text-align:center;white-space:nowrap}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  svg{display:block;overflow:visible}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* ---------- palette & geometry (single source of truth) ---------- */
+const INK = '#0E0E0C', PAPER = '#F2EDE4', ORG = '#FF5A1F', TERRA = '#E2562A',
+      HAT = '#F2B01E', FOREST = '#0F2620', MUTED = '#8C877E', GREEN = '#3E9B76';
+const B = { x: 20, y: 44, w: 160, h: 100, r: 28 };          // brick body
+const CX = B.x + B.w / 2, BOTTOM = B.y + B.h;                // 100, 144
+const EY = B.y + 0.42 * B.h, EDX = 0.17 * B.w;               // eye line, half eye spacing (0.34w)
+const LX = CX - EDX, RX = CX + EDX;
+const VIEWBOX = '-4 -24 208 190';
+
+/* ---------- spring (damped harmonic oscillator) ---------- */
+const SPRING = { k: 170, c: 12 };      // stiffness, damping  (zeta = c / (2*sqrt(k)) ~ 0.46)
+const HOP = { g: 2000, vy0: 690, launch: 0.10, T: 1.8 };
+
+function simulateHop() {
+  const dt = 1 / 240, { g, vy0, launch, T } = HOP;
+  let t = 0, y = 0, vy = 0, q = -0.22, vq = 0, air = false, done = false;
+  const tr = [];
+  while (t <= T + 1e-9) {
+    if (!air && !done && t >= launch) { air = true; vy = vy0; }
+    let target = 0;
+    if (air) {
+      vy -= g * dt; y += vy * dt;
+      target = vy > 0 ? 0.24 * vy / vy0 : 0.14 * (-vy) / vy0;   // stretch while moving fast
+      if (y <= 0) { y = 0; air = false; done = true; q = -0.30; vq = -3; }  // landing hit
+    }
+    vq += (-SPRING.k * (q - target) - SPRING.c * vq) * dt;
+    q += vq * dt;
+    tr.push({ t, y, q });
+    t += dt;
+  }
+  return tr;
+}
+const TRACE = simulateHop();
+function sampleHop(t) {
+  const i = Math.max(0, Math.min(TRACE.length - 1, Math.round((t % HOP.T) * 240)));
+  return TRACE[i];
+}
+function hopPoses() {   // five named poses picked from the same simulation
+  const iLand = TRACE.findIndex((p, i) => i > 0 && p.y === 0 && TRACE[i - 1].y > 0);
+  const pick = (a, b, f) => { let best = null; for (let i = a; i < b; i++) if (!best || f(TRACE[i], best)) best = TRACE[i]; return best; };
+  const iL = Math.round(HOP.launch * 240);
+  const up = pick(iL, iL + 70, (p, b) => p.q > b.q);
+  const apex = pick(iL, iLand, (p, b) => p.y > b.y);
+  const squash = pick(iLand, iLand + 40, (p, b) => p.q < b.q);
+  const iS = TRACE.indexOf(squash);
+  const rebound = pick(iS, iS + 80, (p, b) => p.q > b.q);
+  const rest = TRACE[TRACE.length - 1];
+  return [up, apex, squash, rebound, rest];
+}
+
+/* ---------- face parts ---------- */
+const dot = (x, y, r = 7, two = false) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x + r * .32}" cy="${y - r * .36}" r="${r * .27}" fill="${PAPER}" opacity=".92"/>` +
+  (two ? `<circle cx="${x - r * .35}" cy="${y + r * .38}" r="${r * .15}" fill="${PAPER}" opacity=".8"/>` : '');
+const ln = (d, w = 4.2, extra = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const brow = (x1, y1, x2, y2) => ln(`M${x1} ${y1}L${x2} ${y2}`, 4.6);
+const cheeks = (o, rx = 9, ry = 5.5) =>
+  `<ellipse cx="53" cy="103" rx="${rx}" ry="${ry}" fill="#FF9A6B" opacity="${o}"/><ellipse cx="147" cy="103" rx="${rx}" ry="${ry}" fill="#FF9A6B" opacity="${o}"/>`;
+const smile = (x, y, w, d) => ln(`M${x - w} ${y}Q${x} ${y + d} ${x + w} ${y}`);
+const caret = (x, y) => ln(`M${x - 8} ${y + 4}Q${x} ${y - 8} ${x + 8} ${y + 4}`, 4.6);
+const dmouth = (x, y, w, d) =>
+  `<path d="M${x - w} ${y}Q${x} ${y + d} ${x + w} ${y}Z" fill="${INK}"/><ellipse cx="${x}" cy="${y + d * .62}" rx="${w * .42}" ry="${d * .16}" fill="${ORG}"/>`;
+
+/* 12 expressions (+ neutral). Eyes / brows / small mouth only. */
+const EXPRESSIONS = {
+  normal:    () => dot(LX, EY) + dot(RX, EY),
+  mutlu:     () => dot(LX, EY) + dot(RX, EY) + cheeks(.5) + smile(CX, 104, 10, 9),
+  şaşkın:    () => dot(LX, EY, 9.5) + dot(RX, EY, 9.5) + ln(`M62 68Q73 57 84 66`) + ln(`M116 66Q127 57 138 68`) +
+                   `<ellipse cx="${CX}" cy="110" rx="6" ry="8" fill="${INK}"/>`,
+  uykulu:    () => `<path d="M${LX - 8} ${EY}A8 8 0 0 0 ${LX + 8} ${EY}Z" fill="${INK}"/><path d="M${RX - 8} ${EY}A8 8 0 0 0 ${RX + 8} ${EY}Z" fill="${INK}"/>` +
+                   ln(`M${LX - 10} ${EY}H${LX + 10}M${RX - 10} ${EY}H${RX + 10}`, 3.2) +
+                   `<ellipse cx="${CX}" cy="109" rx="4.5" ry="5.5" fill="${INK}" opacity=".85"/>` +
+                   ln(`M150 64h10l-10 10h10`, 2.6, `stroke="${PAPER}"`),
+  kızgın:    () => dot(LX, EY + 2, 6.5) + dot(RX, EY + 2, 6.5) + brow(58, 64, 86, 76) + brow(142, 64, 114, 76) + ln(`M88 112Q100 103 112 112`),
+  utangaç:   () => dot(LX - 3, EY + 4, 6.5) + dot(RX - 3, EY + 4, 6.5) + cheeks(.85, 11, 6.5) + ln(`M91 111q4.5-5 9 0t9 0`, 3.6),
+  heyecanlı: () => dot(LX, EY, 9.5, true) + dot(RX, EY, 9.5, true) + ln(`M60 66Q72 55 85 62`) + ln(`M115 62Q128 55 140 66`) + dmouth(CX, 102, 12, 20),
+  düşünceli: () => dot(LX + 4, EY - 4, 7) + dot(RX + 4, EY - 4, 7) + ln(`M60 64Q72 57 85 62`) + brow(115, 70, 139, 70) + ln(`M91 110L108 106`),
+  'göz kırpan': () => dot(LX, EY, 7) + caret(RX, EY) + smile(CX + 2, 104, 11, 9),
+  üzgün:     () => dot(LX, EY + 2, 7) + dot(RX, EY + 2, 7) + brow(58, 71, 86, 62) + brow(142, 71, 114, 62) + ln(`M89 113Q100 102 111 113`),
+  kararlı:   () => dot(LX, EY + 1, 6) + dot(RX, EY + 1, 6) + brow(60, 70, 87, 71) + brow(140, 70, 113, 71) + ln(`M90 109H106Q110 109 112 105`),
+  gülen:     () => caret(LX, EY) + caret(RX, EY) + cheeks(.55) + dmouth(CX, 98, 15, 26),
+  şüpheli:   () => `<path d="M${LX - 7.5} ${EY - 2}H${LX + 7.5}A7.5 7.5 0 0 1 ${LX - 7.5} ${EY - 2}Z" fill="${INK}"/>` +
+                   `<path d="M${RX - 7.5} ${EY - 2}H${RX + 7.5}A7.5 7.5 0 0 1 ${RX - 7.5} ${EY - 2}Z" fill="${INK}"/>` +
+                   ln(`M${LX - 9} ${EY - 2}H${LX + 9}M${RX - 9} ${EY - 2}H${RX + 9}`, 3) +
+                   ln(`M60 66Q72 55 85 61`) + brow(115, 73, 139, 71) + ln(`M89 111L110 106`)
+};
+const EXPR_ORDER = ['mutlu', 'şaşkın', 'uykulu', 'kızgın', 'utangaç', 'heyecanlı', 'düşünceli', 'göz kırpan', 'üzgün', 'kararlı', 'gülen', 'şüpheli'];
+
+/* ---------- 6 outfits ---------- */
+const OUTFITS = {
+  baret: () => `
+    <path d="M56 48C56 -6 144 -6 144 48Z" fill="${HAT}"/>
+    <ellipse cx="76" cy="31" rx="4.5" ry="12" transform="rotate(14 76 31)" fill="#FFD35E" opacity=".55"/>
+    <path d="M93 48L94.5 5.2Q100 3.8 105.5 5.2L107 48Z" fill="#D99810"/>
+    <rect x="45" y="42" width="110" height="9" rx="4.5" fill="${HAT}"/>
+    <rect x="45" y="47" width="110" height="4" rx="2" fill="#C98F0F" opacity=".7"/>`,
+  kep: () => `
+    <path d="M62 36H138V52Q100 62 62 52Z" fill="#06100D"/>
+    <path d="M100 8L170 28L100 48L30 28Z" fill="#1E4B3F" stroke="#2F7A63" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M100 8L170 28L100 48L30 28Z" fill="none" stroke="${FOREST}" stroke-width="1"/>
+    <circle cx="100" cy="28" r="3.6" fill="${HAT}"/>
+    <path d="M100 28L160 31V56" fill="none" stroke="${HAT}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M155 55h10l2 14h-14z" fill="${HAT}"/>`,
+  aşçı: () => `
+    <circle cx="68" cy="30" r="17" fill="${PAPER}"/><circle cx="132" cy="30" r="17" fill="${PAPER}"/>
+    <circle cx="100" cy="20" r="21" fill="${PAPER}"/><circle cx="84" cy="30" r="16" fill="${PAPER}"/><circle cx="116" cy="30" r="16" fill="${PAPER}"/>
+    <path d="M70 26Q74 36 72 42M100 24Q103 34 101 42M130 26Q127 36 128 42" fill="none" stroke="${MUTED}" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    <rect x="60" y="38" width="80" height="14" rx="5" fill="#E4DDD0"/>
+    <rect x="60" y="38" width="80" height="4" rx="2" fill="${PAPER}"/>`,
+  kulaklık: () => `
+    <path d="M26 88C26 10 174 10 174 88" fill="none" stroke="${PAPER}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M26 88C26 10 174 10 174 88" fill="none" stroke="${MUTED}" stroke-width="2" stroke-linecap="round" opacity=".6" transform="translate(0 2)"/>
+    <rect x="11" y="70" width="22" height="40" rx="10" fill="${PAPER}"/><rect x="167" y="70" width="22" height="40" rx="10" fill="${PAPER}"/>
+    <rect x="21" y="76" width="10" height="28" rx="5" fill="${MUTED}"/><rect x="169" y="76" width="10" height="28" rx="5" fill="${MUTED}"/>`,
+  parti: () => `
+    <g transform="rotate(-9 100 50)">
+      <path d="M100 -12L70 52Q100 58 130 52Z" fill="${PAPER}"/>
+      <path d="M92 6L125 42L117 49L85 20Z" fill="${ORG}" opacity=".9"/>
+      <path d="M85 32L108 53L96 56L76 44Z" fill="${ORG}" opacity=".9"/>
+      <circle cx="100" cy="-12" r="8" fill="${HAT}"/>
+      <path d="M70 52Q100 60 130 52" fill="none" stroke="${HAT}" stroke-width="4" stroke-linecap="round"/>
+    </g>`,
+  bere: () => `
+    <path d="M38 52C32 2 168 2 162 52Z" fill="${MUTED}"/>
+    <path d="M58 46L57 26M76 46L75 18M94 46L94 14M112 46L112 14M130 46L131 18M148 46L149 26" stroke="#6F6B63" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <rect x="34" y="42" width="132" height="15" rx="7.5" fill="#A29D93"/>
+    <path d="M40 49.5H160" stroke="#7A766D" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+    <circle cx="100" cy="6" r="10" fill="${PAPER}"/>`
+};
+const OUTFIT_LABELS = { baret: 'Baret', kep: 'Kep', aşçı: 'Aşçı', kulaklık: 'Kulaklık', parti: 'Parti', bere: 'Bere' };
+const OUTFIT_ORDER = ['baret', 'kep', 'aşçı', 'kulaklık', 'parti', 'bere'];
+
+/* ---------- 4 states ---------- */
+const STATES = {
+  bekliyor:  { expression: 'normal',    extra: () => '' },
+  düşünüyor: { expression: 'düşünceli', extra: () => `
+    <circle cx="156" cy="40" r="3" fill="${PAPER}"/><circle cx="164" cy="29" r="4.6" fill="${PAPER}"/>
+    <ellipse cx="178" cy="8" rx="23" ry="15" fill="${PAPER}"/>
+    <circle cx="168" cy="8" r="2.8" fill="${INK}"/><circle cx="178" cy="8" r="2.8" fill="${INK}"/><circle cx="188" cy="8" r="2.8" fill="${INK}"/>` },
+  çalışıyor: { expression: 'kararlı',   extra: () => `
+    <g transform="rotate(32 188 100)">
+      <rect x="185" y="68" width="6" height="52" rx="3" fill="${MUTED}"/>
+      <path d="M180 70V58a8 8 0 0 1 8-8 8 8 0 0 1 8 8v12h-5v-8h-6v8z" fill="${MUTED}"/>
+    </g>
+    <path d="M176 70l-8-6M184 62l-1-10M196 66l6-8" stroke="${HAT}" stroke-width="3" stroke-linecap="round"/>` },
+  bitti:     { expression: 'gülen',     extra: () => `
+    <circle cx="172" cy="34" r="19" fill="${FOREST}" stroke="${GREEN}" stroke-width="3"/>
+    <path d="M162.5 34.5l7 7 12-14" fill="none" stroke="${PAPER}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` }
+};
+const STATE_ORDER = ['bekliyor', 'düşünüyor', 'çalışıyor', 'bitti'];
+
+/* ---------- the mascot ---------- */
+let UID = 0;
+function drawTugla({ expression, outfit = 'baret', state, squash, shadow = true } = {}) {
+  const st = state ? STATES[state] : null;
+  const expr = EXPRESSIONS[expression || (st ? st.expression : 'normal')] || EXPRESSIONS.normal;
+  const out = OUTFITS[outfit] || OUTFITS.baret;
+  const sq = typeof squash === 'number' ? { q: squash, y: 0 } : Object.assign({ q: 0, y: 0 }, squash);
+  const sy = 1 + sq.q, sx = 1 - sq.q * 0.62;
+  const id = 'tg' + (UID++);
+  const body = `<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="${B.r}" ry="${B.r}"`;
+  const lift = Math.min(1, sq.y / 130);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}" width="100%">
+  <defs>
+    <clipPath id="${id}c">${body}/></clipPath>
+    <radialGradient id="${id}h" cx="30%" cy="22%" r="75%"><stop offset="0" stop-color="${ORG}" stop-opacity=".95"/><stop offset="1" stop-color="${ORG}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#5A1A08" stop-opacity=".34"/></linearGradient>
+    <radialGradient id="${id}f" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  ${shadow ? `<ellipse cx="${CX}" cy="${BOTTOM + 4}" rx="${84 * (1 - lift * .35) * (1 + Math.max(0, -sq.q) * .5)}" ry="${10 * (1 - lift * .4)}" fill="url(#${id}f)" opacity="${1 - lift * .45}"/>` : ''}
+  <g transform="translate(0 ${-sq.y.toFixed(2)}) translate(${CX} ${BOTTOM}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-CX} ${-BOTTOM})">
+    <ellipse cx="14" cy="110" rx="9.5" ry="12" fill="#C94A1F"/><ellipse cx="186" cy="110" rx="9.5" ry="12" fill="#C94A1F"/>
+    ${body} fill="${TERRA}"/>
+    <g clip-path="url(#${id}c)">
+      <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" fill="url(#${id}h)"/>
+      <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" fill="url(#${id}s)"/>
+      <path d="M20 120H180M88 120V144M166 44V120" fill="none" stroke="#9E3315" stroke-width="2.2" stroke-linecap="round" opacity=".32"/>
+      <path d="M20 121.6H180M89.6 120V144M167.6 44V120" fill="none" stroke="#FF8A55" stroke-width="1.2" opacity=".18"/>
+      <g fill="#7A230D" opacity=".16"><circle cx="46" cy="132" r="1.4"/><circle cx="132" cy="134" r="1.6"/><circle cx="150" cy="128" r="1.2"/><circle cx="62" cy="136" r="1.2"/><circle cx="40" cy="64" r="1.3"/><circle cx="150" cy="62" r="1.4"/></g>
+    </g>
+    ${body} fill="none" stroke="#FF8A55" stroke-opacity=".35" stroke-width="1.5"/>
+    ${expr()}
+    ${out()}
+    ${st ? st.extra() : ''}
+  </g></svg>`;
+}
+window.drawTugla = drawTugla;
+
+/* ---------- views ---------- */
+const stage = document.getElementById('stage');
+const mc = (opts, w) => `<div style="width:${w}px">${drawTugla(opts)}</div>`;
+const place = (html, x, y) => `<div class="abs" style="left:${x}px;top:${y}px">${html}</div>`;
+const label = (txt, cx, y, extra = '') => `<div class="lbl" style="left:${cx - 120}px;width:240px;top:${y}px;${extra}">${txt}</div>`;
+const VB = { x: -4, y: -24, w: 208, h: 190 };
+
+const VIEWS = {
+  hero() {
+    const w = 560, h = w * VB.h / VB.w;
+    return place(mc({ state: 'bekliyor' }, w), (1344 - w) / 2, (760 - h) / 2 - 6) +
+      `<div class="abs mono" style="left:56px;bottom:46px;font-size:19px;color:#8C877E;letter-spacing:.04em">Tuğla · %100 SVG · 0 görsel</div>`;
+  },
+
+  shape() {
+    const w = 640, s = w / VB.w, h = VB.h * s;
+    const g = '#8C877E', col = '#F2EDE4';
+    const arcs = [[B.x + B.r, B.y + B.r], [B.x + B.w - B.r, B.y + B.r], [B.x + B.r, BOTTOM - B.r], [B.x + B.w - B.r, BOTTOM - B.r]]
+      .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${B.r}" fill="none" stroke="${g}" stroke-width=".7" stroke-dasharray="2 2.4"/><circle cx="${x}" cy="${y}" r="1.2" fill="${g}"/>`).join('');
+    const tick = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${g}" stroke-width=".8"/>`;
+    const svg = `<svg viewBox="${VIEWBOX}" width="100%">
+      <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="${B.r}" fill="${ORG}" fill-opacity=".10" stroke="${ORG}" stroke-width="1.6"/>
+      <path d="M${CX} ${B.y - 10}V${BOTTOM + 8}M${B.x - 10} ${B.y + B.h / 2}H${B.x + B.w + 10}" stroke="${g}" stroke-width=".6" stroke-dasharray="3 3" opacity=".7"/>
+      <path d="M${B.x} ${B.y - 10}V${B.y}M${B.x + B.w} ${B.y - 10}V${B.y}" stroke="${g}" stroke-width=".6"/>
+      ${arcs}
+      <path d="M${B.x + B.r} ${BOTTOM - B.r}L${B.x + B.r - B.r * .707} ${BOTTOM - B.r + B.r * .707}" stroke="${col}" stroke-width=".9"/>
+      <text x="${B.x + B.r + 5}" y="${BOTTOM - B.r + 4}" font-size="5.6" fill="${col}" class="mono" font-family="ui-monospace,Menlo,monospace">r = ${B.r}</text>
+      <path d="M${LX} ${EY - 20}H${RX}M${LX} ${EY - 24}V${EY - 16}M${RX} ${EY - 24}V${EY - 16}" stroke="${ORG}" stroke-width=".9"/>
+      <path d="M${LX} ${EY - 20}V${EY - 8}M${RX} ${EY - 20}V${EY - 8}" stroke="${g}" stroke-width=".6" stroke-dasharray="1.6 1.6"/>
+      <text x="${CX}" y="${EY - 26}" font-size="5.6" fill="${col}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">göz arası 0.34w</text>
+      <circle cx="${LX}" cy="${EY}" r="7" fill="${INK}"/><circle cx="${RX}" cy="${EY}" r="7" fill="${INK}"/>
+      <circle cx="${LX}" cy="${EY}" r="1.2" fill="${PAPER}"/><circle cx="${RX}" cy="${EY}" r="1.2" fill="${PAPER}"/>
+      <path d="M${B.x} ${BOTTOM + 14}H${B.x + B.w}" stroke="${g}" stroke-width=".8"/>${tick(B.x, BOTTOM + 11, B.x, BOTTOM + 17)}${tick(B.x + B.w, BOTTOM + 11, B.x + B.w, BOTTOM + 17)}
+      <path d="M${B.x - 14} ${B.y}V${BOTTOM}" stroke="${g}" stroke-width=".8"/>${tick(B.x - 17, B.y, B.x - 11, B.y)}${tick(B.x - 17, BOTTOM, B.x - 11, BOTTOM)}
+      <text x="${CX}" y="${BOTTOM + 26}" font-size="5.6" fill="${col}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace">w : h = ${(B.w / B.h).toFixed(1)}</text>
+    </svg>`;
+    return place(`<div style="width:${w}px">${svg}</div>`, (1344 - w) / 2, (760 - h) / 2 - 8);
+  },
+
+  outfits() {
+    const w = 202, gap = 16, x0 = (1344 - (6 * w + 5 * gap)) / 2, h = w * VB.h / VB.w, y = (760 - h) / 2 - 20;
+    return OUTFIT_ORDER.map((o, i) => place(mc({ outfit: o, expression: 'mutlu' }, w), x0 + i * (w + gap), y) +
+      label(OUTFIT_LABELS[o], x0 + i * (w + gap) + w / 2, y + h + 8)).join('');
+  },
+
+  faces() {
+    const w = 190, gap = 20, x0 = (1344 - (6 * w + 5 * gap)) / 2, h = w * VB.h / VB.w, rowGap = 36, y0 = (760 - (2 * (h + 34) + rowGap)) / 2;
+    return EXPR_ORDER.map((e, i) => {
+      const cx = x0 + (i % 6) * (w + gap), y = y0 + Math.floor(i / 6) * (h + 34 + rowGap);
+      return place(mc({ expression: e }, w), cx, y) + label(e, cx + w / 2, y + h + 6);
+    }).join('');
+  },
+
+  motion() {
+    const w = 190, s = w / VB.w, h = VB.h * s, ground = 566, gy = ground - (BOTTOM - VB.y) * s;   // gy = svg top when airborne offset = 0
+    const names = ['uzan', 'havada', 'ez', 'geri tepme', 'dinlen'];
+    const xs = [170, 420, 720, 960, 1200], xm = 420, hw = 300;
+    const poses = hopPoses();
+    const H = (poses[1].y) * s;                       // apex height in px, from the simulation
+    const par = x => ground - H * (1 - Math.pow((x - xm) / hw, 2));
+    let d = '';
+    for (let x = xm - hw; x <= xm + hw + 0.1; x += 12) d += (d ? 'L' : 'M') + x + ' ' + par(x).toFixed(1);
+    const cells = poses.map((p, i) => {
+      const x = xs[i];
+      const yOff = i < 3 ? (ground - par(x)) / s : (i === 3 ? 4 : 0);
+      return place(mc({ squash: { q: p.q, y: yOff }, expression: i === 2 ? 'kararlı' : 'mutlu' }, w), x - w / 2, gy) +
+        label(names[i], x, ground + 30);
+    }).join('');
+    const arc = `<svg class="abs" style="left:0;top:0" width="1344" height="760">
+      <path d="M60 ${ground}H1290" stroke="#8C877E" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".55"/>
+      <path d="${d}" fill="none" stroke="${PAPER}" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round" opacity=".7"/></svg>`;
+    return arc + cells +
+      `<div class="abs mono" style="left:56px;bottom:46px;font-size:19px;color:#8C877E;letter-spacing:.03em">yay fiziği: spring(k=${SPRING.k}, c=${SPRING.c})</div>`;
+  },
+
+  states() {
+    const w = 250, gap = 90, x0 = (1344 - (4 * w + 3 * gap)) / 2, h = w * VB.h / VB.w, y = (760 - h) / 2 - 20;
+    const midY = y + (EY - VB.y) * w / VB.w;
+    const arrows = [0, 1, 2].map(i => {
+      const x1 = x0 + (i + 1) * w + i * gap + 22, x2 = x1 + gap - 56;
+      return `<path d="M${x1} ${midY}H${x2}M${x2 - 11} ${midY - 9}L${x2} ${midY}L${x2 - 11} ${midY + 9}" fill="none" stroke="#8C877E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }).join('');
+    return `<svg class="abs" style="left:0;top:0" width="1344" height="760">${arrows}</svg>` +
+      STATE_ORDER.map((s, i) => place(mc({ state: s }, w), x0 + i * (w + gap), y) + label(s, x0 + i * (w + gap) + w / 2, y + h + 8)).join('');
+  },
+
+  terminal() {
+    const wx = 48, wy = 150, ww = 930, wh = 480, mw = 330, mh = mw * VB.h / VB.w;
+    const mTop = wy + wh - (BOTTOM - VB.y) * mw / VB.w;
+    const lines = [
+      ['&gt; testleri çalıştır ve hatayı düzelt', PAPER],
+      ['', null],
+      ['• 14 test çalıştı', MUTED],
+      ['• 1 hata: auth.test.ts', ORG],
+      ['• düzeltme uygulandı', MUTED],
+      ['', null],
+      ['✓ 14 test geçti', GREEN]
+    ].map(([t, c]) => `<div style="height:44px;color:${c || PAPER};white-space:pre">${t}</div>`).join('');
+    const win = `<div class="abs" style="left:${wx}px;top:${wy}px;width:${ww}px;height:${wh}px;background:#0E0E0C;border:1.5px solid #34322D;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45)">
+      <div style="height:54px;background:#1B1B18;border-bottom:1.5px solid #2A2926;display:flex;align-items:center;gap:12px;padding-left:22px">
+        <i style="width:15px;height:15px;border-radius:50%;background:${ORG}"></i><i style="width:15px;height:15px;border-radius:50%;background:${HAT}"></i><i style="width:15px;height:15px;border-radius:50%;background:${MUTED}"></i>
+      </div>
+      <div class="mono" style="padding:34px 40px;font-size:31px;line-height:44px">${lines}<div style="height:44px;color:${PAPER}">&gt; <span style="display:inline-block;width:16px;height:30px;background:${PAPER};vertical-align:-5px;opacity:.85"></span></div></div></div>`;
+    return win + place(mc({ state: 'çalışıyor' }, mw), 948, mTop);
+  }
+};
+
+/* ---------- boot ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1344, innerHeight / 760);
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = (innerWidth - 1344 * s) / 2 + 'px';
+  stage.style.top = (innerHeight - 760 * s) / 2 + 'px';
+}
+addEventListener('resize', fit); fit();
+
+const view = new URLSearchParams(location.search).get('view');
+if (view && VIEWS[view]) {
+  stage.innerHTML = VIEWS[view]();           // static: deterministic for screenshots
+  window.__ready = true;
+} else {
+  // looping demo: spring hop, a new expression each hop
+  const w = 520;
+  stage.innerHTML = `<div id="demo" class="abs" style="left:${(1344 - w) / 2}px;top:${(760 - w * VB.h / VB.w) / 2 - 30}px;width:${w}px"></div>`;
+  const demo = document.getElementById('demo');
+  const t0 = performance.now();
+  const frame = now => {
+    const t = (now - t0) / 1000, p = sampleHop(t);
+    const n = Math.floor(t / HOP.T);
+    demo.innerHTML = drawTugla({ expression: EXPR_ORDER[n % 12], outfit: OUTFIT_ORDER[Math.floor(n / 12) % 6], squash: { q: p.q, y: p.y } });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  window.__ready = true;
+}
+</script>
+</body>
+</html>
