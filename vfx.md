@@ -31,12 +31,12 @@ Bunu Claude'a da yaptırabilirsin: Claude Code'u aç, bu sayfanın linkini yapı
 
 ## Neler yapabiliyorsun?
 
+Her çekimi kontrol etmenin 7 yolu var. En öne çıkanlar:
+
 - Çekimini referans verip kendini başka bir mekâna yerleştirmek.
 - Prompt'u değiştirerek sahneyi yönlendirmek.
 - Görsel (9'a kadar), video (3'e kadar) ve hatta ses (3'e kadar) referansı vermek.
 - Tam kontrol için sahneyi Blender'da kurup referans olarak vermek (Mickmumpitz'in iş akışında anlatılıyor).
-
-Videoda "her çekimi kontrol etmenin 7 yolu var" dedim; bu sayı Mickmumpitz'in kendi anlatımından, herkese açık bir sayfada listelenmiş halini bulamadık.
 
 ## Bilmen gerekenler
 
