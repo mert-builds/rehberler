@@ -45,5 +45,9 @@ Bir videonun altına anahtar kelimeyi yazdıysan, DM'den gelen link seni buradak
 | MOTION | [motion.md](motion.md) | After Effects açmadan kodla hareketli tasarım: Remotion ile 4 adım |
 | MASKOT | [maskot.md](maskot.md) | Tek görsel dosyası olmadan markana maskot: Tuğla'nın promptu ve kodu |
 | CLI | [cli.md](cli.md) | MCP'si olmayan programı Claude Code'a bağla: CLI-Anything |
+| WIFI | [wifi.md](wifi.md) | Modemin Wi-Fi ayarlarını Claude Code + Chrome ile kontrol ettir |
+| OYUN | [oyun.md](oyun.md) | Claude'a oyun yaptıran 5 ücretsiz araç |
+| YÖNETMEN | [yonetmen.md](yonetmen.md) | Claude'u içerik ekibinin yönetmeni yap: CreatorOS (ücretli) |
+| VFX | [vfx.md](vfx.md) | Stüdyosuz film sahnesi: MiniMax H3 + ComfyUI ile yerel VFX |
 
 Bunun gibi gurme bilgiler için takip et 👉 [@mert.builds](https://www.instagram.com/mert.builds/)
