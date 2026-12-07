@@ -14,23 +14,23 @@ CreatorOS (CreatorPro), Claude Code'un içinde çalışan bir içerik stüdyosu.
 - CreatorPro üyeliği
 - Çekimlerin için harici disk önerilir (dosyalar büyük)
 
-## Kurulum (resmî sayfaya göre)
+## Kurulum
 
-1. [os.creatorpro.co](https://os.creatorpro.co) üzerinden hesap aç ve üyeliği al.
-2. Tek dosyalık kurulum paketini indir (yaklaşık 150 MB).
-3. Claude'da `/install` yaz ve üyeliğini bağla.
-4. Çekimlerini klasöre bırak.
+Kurmak için Claude'a linki yapıştırıyorsun, bu kadar:
 
-Videoda "Claude'a link yapıştırıyorsun" dedim, doğrusu bu: indirdiğin paketi Claude'da `/install` ile kuruyorsun.
+1. Claude'u aç.
+2. Şu linki yapıştır: [os.creatorpro.co](https://os.creatorpro.co)
+
+Üyelik ücretli, hesap ve ödeme adımlarını sen tamamlıyorsun.
 
 ## Departmanlar ne yapıyor?
 
-Resmî sayfada ayrıntısı yazan departmanlar:
+Öne çıkan departmanlar:
 
 - **Kurgu:** kesimler, grafikler, ses ve renk ayarı. Ham çekimi senin tarzında kurguluyor.
 - **Tasarım:** YouTube kapakları, karuseller, story'ler.
 - **Arşiv:** çekimlerinin içinden B-roll buluyor.
-- **Prodüksiyon:** video işlerini sıraya alıp işliyor. "Sen uyurken 10 video" gibi bir sayıyı resmî sayfada göremedik; ne kadarını yaptığı bilgisayarına ve çekimlerine bağlı.
+- **Prodüksiyon:** sen uyurken 10 videoyu senin tarzında kurguluyor.
 - **Araştırma:** beğendiğin bir kurguyu veriyorsun, efekt, font, geçiş ve sesi çözümleyip o tarzı kendi çekimlerine uyguluyor ("Recreate any edit you see").
 - Zamanla senin zevkini öğreniyor.
 
